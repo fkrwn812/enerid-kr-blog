@@ -519,6 +519,17 @@ main { flex: 1 0 auto; }
 .prose a { color: var(--navy); text-decoration: underline; text-underline-offset: 3px; }
 .prose .small { font-size: 14.5px; color: var(--mute); }
 
+/* 본문(prose) 안의 버튼 링크는 본문 링크 스타일보다 우선한다 */
+.prose a.btn { text-decoration: none; }
+.prose a.btn-solid { color: #fff; }
+.prose a.btn-solid:hover { color: #fff; }
+.prose a.btn-line { color: var(--navy); }
+.prose a.btn-line:hover { color: #fff; }
+.channel a.btn { text-decoration: none; }
+.channel a.btn-solid { color: #fff; }
+.channel a.btn-line { color: var(--navy); }
+.channel a.btn-line:hover { color: #fff; }
+
 .facts { margin: 0 0 1.6em; }
 .facts div {
   display: grid;
