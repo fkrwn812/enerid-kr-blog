@@ -219,7 +219,6 @@ def load_posts():
             "body": markdown(body),
             "chars": chars,
         }
-        post["reading"] = max(2, round(chars / 480))
         post["category_name"] = CAT_MAP.get(post["category"], CAT_MAP[CATEGORIES[0][0]])
         posts.append(post)
     posts.sort(key=lambda p: (p["date"], p["slug"]), reverse=True)
@@ -414,7 +413,7 @@ def card(post, up=""):
     <p class="kicker">%(catname)s</p>
     <h3 class="card-title">%(title)s</h3>
     <p class="card-dek">%(dek)s</p>
-    <p class="card-meta"><time datetime="%(date)s">%(kdate)s</time><span class="sep">·</span>%(reading)d분</p>
+    <p class="card-meta"><time datetime="%(date)s">%(kdate)s</time></p>
   </a>
 </article>""" % {
         "cat": post["category"], "catname": post["category_name"], "up": up,
@@ -422,7 +421,6 @@ def card(post, up=""):
         "title": html.escape(post["title"], quote=False),
         "dek": html.escape(post["dek"], quote=False),
         "date": post["date"], "kdate": dot_date(post["date"]),
-        "reading": post["reading"],
     })
 
 
@@ -466,7 +464,7 @@ def build_index(posts):
       <p class="kicker"><a href="category/%(cat)s.html">%(catname)s</a></p>
       <h2 class="lead-title"><a href="posts/%(slug)s.html">%(title)s</a></h2>
       <p class="lead-dek">%(dek)s</p>
-      <p class="byline"><time datetime="%(date)s">%(kdate)s</time><span class="sep">·</span>%(reading)d분 읽기</p>
+      <p class="byline"><time datetime="%(date)s">%(kdate)s</time></p>
       <p class="lead-more"><a class="btn btn-solid" href="posts/%(slug)s.html">글 읽기 <span class="arw" aria-hidden="true">&rarr;</span></a></p>
     </div>
     %(lead_img)s
@@ -523,7 +521,6 @@ def build_index(posts):
         "dek": html.escape(lead["dek"], quote=False),
         "date": lead["date"],
         "kdate": kr_date(lead["date"]),
-        "reading": lead["reading"],
         "lead_img": lead_img,
         "filters": "".join(filters),
         "cards": cards,
@@ -599,7 +596,7 @@ def build_article(post, posts):
     <p class="kicker"><a href="../category/%(cat)s.html">%(catname)s</a></p>
     <h1>%(title)s</h1>
     <p class="art-dek">%(dek)s</p>
-    <p class="byline">%(editor)s<span class="sep">·</span><time datetime="%(date)s">%(kdate)s</time><span class="sep">·</span>%(reading)d분 읽기</p>
+    <p class="byline">%(editor)s<span class="sep">·</span><time datetime="%(date)s">%(kdate)s</time></p>
   </header>
   %(art_img)s
   <div class="art-body">
@@ -618,7 +615,6 @@ def build_article(post, posts):
         "dek": html.escape(post["dek"], quote=False),
         "editor": EDITOR,
         "date": post["date"], "kdate": kr_date(post["date"]),
-        "reading": post["reading"],
         "art_img": art_img, "body": post["body"],
         "sources": sources, "related": related_html,
         "consult": consult_box(),
@@ -660,7 +656,7 @@ def build_category(slug, name, desc, posts):
   <a class="row-link" href="../posts/%(slug)s.html">
     %(thumb)s
     <div class="row-body">
-      <p class="row-meta"><time datetime="%(date)s">%(kdate)s</time><span class="sep">·</span>%(reading)d분</p>
+      <p class="row-meta"><time datetime="%(date)s">%(kdate)s</time></p>
       <h2>%(title)s</h2>
       <p class="row-dek">%(dek)s</p>
     </div>
@@ -669,7 +665,7 @@ def build_category(slug, name, desc, posts):
                 "slug": p["slug"],
                 "thumb": ('<figure class="row-thumb"><img src="../%s" alt="%s" loading="lazy" width="1200" height="675"></figure>'
                           % (html.escape(p["image"]), html.escape(p["image_alt"], quote=True))) if p["image"] else "",
-                "date": p["date"], "kdate": kr_date(p["date"]), "reading": p["reading"],
+                "date": p["date"], "kdate": kr_date(p["date"]),
                 "title": html.escape(p["title"], quote=False),
                 "dek": html.escape(p["dek"], quote=False),
             }
