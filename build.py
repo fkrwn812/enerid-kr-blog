@@ -282,6 +282,7 @@ def page(title, description, canonical, body, active, up, og_type="website",
 <meta name="description" content="%(desc)s">
 <link rel="canonical" href="%(canonical)s">
 <meta name="robots" content="%(robots)s">
+<meta name="naver-site-verification" content="092a7a11fcc75ec924eee5c7808626d6c7aa4b93" />
 <meta property="og:site_name" content="%(site_name)s">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="%(title)s">
