@@ -410,6 +410,25 @@ main { flex: 1 0 auto; }
   color: var(--navy);
 }
 .art-body .note p:last-child { margin-bottom: 0; }
+.art-body .series {
+  margin: 0 0 2.4em;
+  padding: 22px 26px 12px;
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--navy);
+  background: #FFFFFF;
+}
+.art-body .series-label {
+  margin: 0 0 12px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--navy);
+}
+.art-body .series .table-wrap { margin: 0 0 8px; }
+.art-body .series table { font-size: 15px; }
+.art-body .series th { background: var(--bg-tint); white-space: nowrap; }
+.art-body .series td:last-child { white-space: nowrap; }
+.art-body .series p { font-size: 14px; color: var(--mute); margin: 0 0 8px; }
 
 .table-wrap { overflow-x: auto; margin: 1.7em 0; }
 .art-body table, .prose table {

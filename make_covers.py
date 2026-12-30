@@ -37,6 +37,7 @@ CAT_NAME = {
     "ppa-re100": "PPA·RE100",
     "policy-grid": "정책·제도 분석",
     "economics-cases": "사업성·사례",
+    "special-series": "기획 칼럼",
 }
 
 S = 2  # supersample scale
@@ -223,11 +224,40 @@ def motif_economics(d):
     circle(d, pts[-1][0], pts[-1][1], 9, GOLD, 0)
 
 
+def motif_series(d):
+    # 지상에 세운 영농형 태양광 패널 아래 작물이 자라는 단면
+    import math
+    line(d, (800, 520), (1135, 520), NAVY, 4)
+    # 해
+    circle(d, 1082, 170, 26, GOLD, 5)
+    for ang in range(0, 360, 45):
+        r1, r2 = 36, 48
+        line(d, (1082 + r1 * math.cos(math.radians(ang)), 170 + r1 * math.sin(math.radians(ang))),
+             (1082 + r2 * math.cos(math.radians(ang)), 170 + r2 * math.sin(math.radians(ang))), GOLD, 4)
+    # 패널 어레이
+    x0, x1, yt, yb = 826, 1078, 300, 372
+    rect(d, (x0, yt, x1, yb), NAVY, 5)
+    for k in (1, 2, 3):
+        x = x0 + (x1 - x0) * k / 4.0
+        line(d, (x, yt), (x, yb), NAVY, 3)
+    line(d, (x0, (yt + yb) / 2.0), (x1, (yt + yb) / 2.0), NAVY, 3)
+    # 기둥
+    for x in (862, 952, 1042):
+        line(d, (x, yb), (x, 520), NAVY, 5)
+    line(d, (862, 438), (1042, 438), NAVY, 3)
+    # 작물 새싹(기둥 사이사이)
+    for cx in (836, 888, 926, 978, 1016, 1068):
+        line(d, (cx, 518), (cx, 498), NAVY, 4)
+        line(d, (cx, 508), (cx - 8, 499), NAVY, 4)
+        line(d, (cx, 508), (cx + 8, 499), NAVY, 4)
+
+
 MOTIFS = {
     "rooftop-permit": motif_rooftop,
     "ppa-re100": motif_ppa,
     "policy-grid": motif_grid,
     "economics-cases": motif_economics,
+    "special-series": motif_series,
 }
 
 

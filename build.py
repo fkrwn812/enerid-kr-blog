@@ -46,6 +46,8 @@ CATEGORIES = [
      "RPS 일몰과 계약시장, 분산에너지, 전기안전 기준 등 제도 변화 해설."),
     ("economics-cases", "사업성·사례",
      "사업성 계산, 비용 구조와 국내외 기업 사례."),
+    ("special-series", "기획 칼럼",
+     "재생에너지 핵심 제도와 현안을 원문 법령·실무 기준으로 깊게 짚는 기획 연재."),
 ]
 CAT_MAP = {slug: name for slug, name, _ in CATEGORIES}
 CAT_DESC = {slug: desc for slug, _, desc in CATEGORIES}
@@ -108,17 +110,18 @@ def markdown(text):
             i += 1
             continue
 
-        # ::: note Title ... :::
-        if stripped.startswith("::: note"):
-            label = stripped[len("::: note"):].strip()
+        # ::: note Title ... :::  /  ::: series Title ... :::
+        if stripped.startswith("::: note") or stripped.startswith("::: series"):
+            kind = "note" if stripped.startswith("::: note") else "series"
+            label = stripped[len("::: " + kind):].strip()
             block, i = [], i + 1
             while i < len(lines) and lines[i].strip() != ":::":
                 block.append(lines[i])
                 i += 1
             i += 1
             inner = markdown("\n".join(block))
-            out.append('<aside class="note"><p class="note-label">%s</p>%s</aside>'
-                       % (inline(label), inner))
+            out.append('<aside class="%s"><p class="%s-label">%s</p>%s</aside>'
+                       % (kind, kind, inline(label), inner))
             continue
 
         # table
