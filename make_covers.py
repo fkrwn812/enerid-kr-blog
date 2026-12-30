@@ -296,7 +296,10 @@ def render(meta, out_path):
     d.rectangle([72 * S, (y + 22) * S, (72 + 64) * S, (y + 27) * S], fill=GOLD)
 
     # 오른쪽 일러스트
-    MOTIFS.get(cat, motif_rooftop)(d)
+    motif_fn = MOTIFS.get(cat, motif_rooftop)
+    if cat == "special-series" and "rps-2027" in meta.get("slug", ""):
+        motif_fn = motif_grid
+    motif_fn(d)
     # 구분 세로 헤어라인
     d.rectangle([776 * S, 96 * S, 778 * S, (H - 86) * S], fill=LINE)
 
