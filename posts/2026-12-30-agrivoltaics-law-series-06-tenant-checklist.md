@@ -17,11 +17,11 @@ sources:
 ::: series 기획 칼럼 시리즈 A · 2026 영농형태양광사업법 실무 해부 (전 6편)
 | 회차 | 제목 | 상태 |
 | --- | --- | --- |
-| [1편 · 총론](2026-12-30-agrivoltaics-law-series-01-overview.html) | 2026년 12월 17일 시행 영농형태양광사업법 무엇이 달라졌나 | 발행 완료 |
-| [2편 · 자격·기간](2026-12-30-agrivoltaics-law-series-02-eligibility.html) | 농업인·청년농·협동조합·법인 요건과 최장 23년 | 발행 완료 |
-| [3편 · 설비·허가](2026-12-30-agrivoltaics-law-series-03-standards-permit.html) | 차광률 30%·높이 3m·간격 4m 기준과 시행규칙 허가 절차 | 발행 완료 |
-| [4편 · 수용성·환원](2026-12-30-agrivoltaics-law-series-04-residents-sharing.html) | 300kW 이상·주민 20인 설명회 의무와 수익환원 계획 | 발행 완료 |
-| [5편 · 영농의무·제재](2026-12-30-agrivoltaics-law-series-05-farming-duty-penalty.html) | 부지 80% 영농 유지와 발전수익 3배 과징금·정기점검 | 발행 완료 |
+| [1편 · 총론](2026-12-17-agrivoltaics-law-series-01-overview.html) | 2026년 12월 17일 시행 영농형태양광사업법 무엇이 달라졌나 | 발행 완료 |
+| [2편 · 자격·기간](2026-12-18-agrivoltaics-law-series-02-eligibility.html) | 농업인·청년농·협동조합·법인 요건과 최장 23년 | 발행 완료 |
+| [3편 · 설비·허가](2026-12-21-agrivoltaics-law-series-03-standards-permit.html) | 차광률 30%·높이 3m·간격 4m 기준과 시행규칙 허가 절차 | 발행 완료 |
+| [4편 · 수용성·환원](2026-12-23-agrivoltaics-law-series-04-residents-sharing.html) | 300kW 이상·주민 20인 설명회 의무와 수익환원 계획 | 발행 완료 |
+| [5편 · 영농의무·제재](2026-12-28-agrivoltaics-law-series-05-farming-duty-penalty.html) | 부지 80% 영농 유지와 발전수익 3배 과징금·정기점검 | 발행 완료 |
 | **6편 · 임차농·실무** | **임대료 5% 인상 제한과 2027년 상반기 현장 체크리스트** | **이 글** |
 :::
 
@@ -65,4 +65,4 @@ sources:
 
 영농형태양광사업법은 결국 세 가지를 묻습니다. 누가 농사짓는가(자격), 농사를 계속 지을 수 있는 설비인가(설치기준), 지역과 함께 이익을 나누는가(수용성·환원)입니다. 1편 총론부터 6편까지 이 세 질문을 법령 원문과 보도자료 기준으로 정리했습니다. 내 농지·마을이 어느 조건에 걸리는지 먼저 표로 대조해 보고, 사업 일정에 맞춰 허가 신청과 주민 의견수렴 시점을 잡으시기 바랍니다. 현장 검토나 허가 일정 상담은 [에너리드 홈페이지](https://www.enerid.kr)의 [문의하기](https://www.enerid.kr/%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0), 카카오톡 상담([@enerid](https://pf.kakao.com/_pxhyDX)), 이메일([alj@enerid.kr](mailto:alj@enerid.kr))로 연락 주시기 바랍니다.
 
-**이전 화** — [5편 · 영농의무·제재: 80% 영농 유지와 3배 과징금](2026-12-30-agrivoltaics-law-series-05-farming-duty-penalty.html) · **전체 목차** — [1편 · 총론](2026-12-30-agrivoltaics-law-series-01-overview.html)
+**이전 화** — [5편 · 영농의무·제재: 80% 영농 유지와 3배 과징금](2026-12-28-agrivoltaics-law-series-05-farming-duty-penalty.html) · **전체 목차** — [1편 · 총론](2026-12-17-agrivoltaics-law-series-01-overview.html)
