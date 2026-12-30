@@ -223,6 +223,7 @@ def load_posts():
             "chars": chars,
         }
         post["category_name"] = CAT_MAP.get(post["category"], CAT_MAP[CATEGORIES[0][0]])
+        post["series_meta"] = derive_series(meta, body, post["title"], post["slug"])
         posts.append(post)
     posts.sort(key=lambda p: (p["date"], p["slug"]), reverse=True)
     return posts
@@ -236,6 +237,151 @@ def kr_date(iso):
 def dot_date(iso):
     dt = datetime.strptime(iso, "%Y-%m-%d")
     return "%04d.%02d.%02d" % (dt.year, dt.month, dt.day)
+
+
+# --------------------------------------------------------------------------
+# 기획 칼럼 시리즈
+# --------------------------------------------------------------------------
+# 한 연재(시리즈)의 글은 front matter의 series_* 필드로 묶는다.
+#   series: "agrivoltaics-law"        시리즈 키 (앵커 id: series-<키>)
+#   series_label: "시리즈 A"          시리즈 표기
+#   series_order: "1"                 시리즈 안 회차 (1부터)
+#   series_total: "6"                 전체 편수 (연재 중이면 실제 발행 수보다 큼)
+#   series_title: "..."               시리즈 제목
+#   series_short: "..."               필터 탭용 짧은 이름
+#   series_dek: "..."                 시리즈 한 줄 소개
+# 필드가 없으면 제목의 "[기획 칼럼 B 3/6]" 접두어와 본문의
+# "::: series 기획 칼럼 시리즈 B · ... (전 6편)" 상자에서 자동으로 추출한다.
+
+SERIES_TITLE_RE = re.compile(r"^\[\s*기획\s*칼럼\s*([A-Za-z]?)\s*(\d+)\s*/\s*(\d+)\s*\]\s*")
+SERIES_BOX_RE = re.compile(r"^::: series\s+(.+?)\s*$", re.M)
+SERIES_LABEL_RE = re.compile(r"시리즈\s*([A-Za-z0-9]+)")
+SERIES_TOTAL_RE = re.compile(r"\(\s*전\s*(\d+)\s*편\s*\)\s*$")
+
+
+def _int_or_zero(value):
+    try:
+        return int(str(value).strip())
+    except (TypeError, ValueError):
+        return 0
+
+
+def derive_series(meta, raw_body, title, slug):
+    """글 하나의 시리즈 메타데이터. 시리즈에 속하지 않으면 None."""
+    tm = SERIES_TITLE_RE.match(title)
+    t_letter = tm.group(1) if tm else ""
+    t_order = int(tm.group(2)) if tm else 0
+    t_total = int(tm.group(3)) if tm else 0
+    clean_title = title[tm.end():].strip() if tm else title
+
+    box_label, box_title, box_total = "", "", 0
+    box = SERIES_BOX_RE.search(raw_body)
+    if box:
+        line = box.group(1).strip()
+        cm = SERIES_TOTAL_RE.search(line)
+        if cm:
+            box_total = int(cm.group(1))
+            line = line[:cm.start()].strip()
+        if "·" in line:
+            label_part, box_title = [x.strip() for x in line.split("·", 1)]
+        else:
+            label_part = line
+        lm = SERIES_LABEL_RE.search(label_part)
+        if lm:
+            box_label = "시리즈 " + lm.group(1).upper()
+
+    key = meta.get("series", "").strip()
+    if not (key or tm or box):
+        return None
+
+    label = meta.get("series_label", "").strip() or box_label
+    if not label and t_letter:
+        label = "시리즈 " + t_letter.upper()
+    if not label:
+        label = "기획 연재"
+
+    if not key:
+        suffix = t_letter or (SERIES_LABEL_RE.search(label).group(1) if SERIES_LABEL_RE.search(label) else "")
+        if suffix:
+            key = suffix.lower()
+        else:
+            key = re.sub(r"[^a-z0-9]+", "-", slug.lower()).strip("-")[:40] or "special"
+
+    order = _int_or_zero(meta.get("series_order")) or t_order
+    total = _int_or_zero(meta.get("series_total")) or t_total or box_total
+    series_title = meta.get("series_title", "").strip() or box_title or label
+    short = meta.get("series_short", "").strip()
+    if not short:
+        short = re.split(r"\s[—-]\s|\(", series_title)[0].strip()
+        if len(short) > 18:
+            cut = short[:18]
+            if " " in cut:
+                cut = cut.rsplit(" ", 1)[0]
+            short = cut.rstrip() + "…"
+
+    return {
+        "key": key,
+        "label": label,
+        "order": order,
+        "total": total,
+        "title": series_title,
+        "short": short,
+        "dek": meta.get("series_dek", "").strip(),
+        "clean_title": clean_title,
+    }
+
+
+def collect_series(posts):
+    """글 목록에서 시리즈별로 묶어 정렬된 목록을 만든다."""
+    groups = {}
+    for p in posts:
+        sm = p.get("series_meta")
+        if not sm:
+            continue
+        g = groups.get(sm["key"])
+        if g is None:
+            g = {"key": sm["key"], "label": "", "title": "", "short": "", "dek": "",
+                 "total": 0, "category": p["category"], "posts": []}
+            groups[sm["key"]] = g
+        for field in ("label", "title", "short", "dek"):
+            if not g[field] and sm[field]:
+                g[field] = sm[field]
+        g["total"] = max(g["total"], sm["total"])
+        g["posts"].append(p)
+
+    out = []
+    for g in groups.values():
+        g["posts"].sort(key=lambda p: (p["series_meta"]["order"] or 999, p["date"], p["slug"]))
+        g["count"] = len(g["posts"])
+        g["total"] = max(g["total"], g["count"])
+        dates = [p["date"] for p in g["posts"]]
+        g["date_start"], g["date_end"] = min(dates), max(dates)
+        if not g["dek"]:
+            g["dek"] = g["posts"][0]["dek"]
+        out.append(g)
+
+    def rank(g):
+        m = SERIES_LABEL_RE.search(g["label"] or "")
+        if m and m.group(1).isalpha():
+            return (0, m.group(1).upper(), "")
+        return (1, "", g["date_start"])
+
+    out.sort(key=rank)
+    return out
+
+
+def series_range(g):
+    a, b = g["date_start"], g["date_end"]
+    if a == b:
+        return dot_date(a)
+    end = dot_date(b)[5:] if a[:4] == b[:4] else dot_date(b)
+    return "%s\u2013%s" % (dot_date(a), end)
+
+
+def series_count_text(g):
+    if g["count"] < g["total"]:
+        return "전 %d편 중 %d편 발행" % (g["total"], g["count"])
+    return "전 %d편" % g["total"]
 
 
 # --------------------------------------------------------------------------
@@ -432,11 +578,218 @@ def card(post, up=""):
 # Builders
 # --------------------------------------------------------------------------
 
-def build_index(posts):
+def series_episode_card(post):
+    sm = post["series_meta"]
+    num = "%02d" % (sm["order"] or 0) if sm["order"] else ""
+    return ("""    <li class="episode">
+      <a class="episode-link" href="../posts/%(slug)s.html">
+        <span class="episode-num">%(num)s</span>
+        <h3 class="episode-title">%(title)s</h3>
+        <p class="episode-dek">%(dek)s</p>
+        <time class="episode-date" datetime="%(date)s">%(ddate)s</time>
+      </a>
+    </li>""" % {
+        "slug": post["slug"],
+        "num": num,
+        "title": html.escape(sm["clean_title"] or post["title"], quote=False),
+        "dek": html.escape(post["dek"], quote=False),
+        "date": post["date"],
+        "ddate": dot_date(post["date"]),
+    })
+
+
+def series_summary_card(g):
+    return ("""    <article class="series-card">
+      <a class="series-card-link" href="#series-%(key)s" data-series-jump="%(key)s">
+        <p class="series-card-top"><span class="series-card-label">%(label)s</span><span class="series-card-count">%(count)s</span></p>
+        <h2 class="series-card-title">%(title)s</h2>
+        <p class="series-card-dek">%(dek)s</p>
+        <p class="series-card-foot"><span class="series-card-range">%(range)s</span><span class="series-card-go">에피소드 보기 <span class="arw" aria-hidden="true">&darr;</span></span></p>
+      </a>
+    </article>""" % {
+        "key": g["key"],
+        "label": html.escape(g["label"], quote=False),
+        "count": series_count_text(g),
+        "title": html.escape(g["title"], quote=False),
+        "dek": html.escape(g["dek"], quote=False),
+        "range": series_range(g),
+    })
+
+
+def series_block(g):
+    eps = "\n".join(series_episode_card(p) for p in g["posts"])
+    return ("""  <section class="series-block" id="series-%(key)s" data-series="%(key)s" aria-labelledby="series-%(key)s-title">
+    <header class="series-block-head">
+      <div class="series-block-title">
+        <p class="series-block-label">%(label)s</p>
+        <h2 id="series-%(key)s-title">%(title)s</h2>
+      </div>
+      <p class="series-block-meta">%(count)s<span class="sep">·</span>%(range)s</p>
+    </header>
+    <p class="series-block-dek">%(dek)s</p>
+    <ol class="episodes">
+%(eps)s
+    </ol>
+  </section>""" % {
+        "key": g["key"],
+        "label": html.escape(g["label"], quote=False),
+        "title": html.escape(g["title"], quote=False),
+        "count": series_count_text(g),
+        "range": series_range(g),
+        "dek": html.escape(g["dek"], quote=False),
+        "eps": eps,
+    })
+
+
+def build_series_category(slug, name, desc, items, series):
+    summary = "\n".join(series_summary_card(g) for g in series)
+    blocks = "\n".join(series_block(g) for g in series)
+    tabs = ['<button type="button" class="filter on" data-series="all" aria-pressed="true">전체 <span class="cnt">%d</span></button>'
+            % sum(g["count"] for g in series)]
+    for g in series:
+        tabs.append('<button type="button" class="filter" data-series="%s" aria-pressed="false">%s <span class="cnt">%d</span></button>'
+                    % (g["key"], html.escape(g["short"], quote=False), g["count"]))
+
+    body = """
+<main id="content" class="section-page series-page">
+<div class="wrap">
+  <header class="sec-head series-head">
+    <p class="eyebrow">카테고리</p>
+    <div class="series-head-row">
+      <h1>%(name)s</h1>
+      <p class="series-head-count">연재 %(ns)d개<span class="sep">·</span>글 %(np)d편</p>
+    </div>
+    <p class="sec-dek">%(desc)s</p>
+  </header>
+
+  <section class="series-summary" aria-label="연재 시리즈 요약">
+%(summary)s
+  </section>
+
+  <nav class="series-tabs" aria-label="시리즈 선택">%(tabs)s</nav>
+
+  <div class="series-list" id="series-list">
+%(blocks)s
+  </div>
+
+  <div class="sec-cta">
+%(consult)s
+  </div>
+</div>
+</main>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.series-tabs .filter');
+  var blocks = document.querySelectorAll('.series-block');
+  var jumps = document.querySelectorAll('[data-series-jump]');
+  var tabsBar = document.querySelector('.series-tabs');
+  var header = document.querySelector('.site-header');
+
+  function goTo(el) {
+    if (!el) return;
+    var stickyTabs = tabsBar && window.getComputedStyle(tabsBar).position === 'sticky';
+    var off = (header ? header.offsetHeight : 0) + (stickyTabs && tabsBar ? tabsBar.offsetHeight : 0) + 18;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - off;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
+
+  function apply(key, scroll) {
+    var valid = key === 'all';
+    blocks.forEach(function (b) {
+      if (b.getAttribute('data-series') === key) valid = true;
+    });
+    if (!valid) key = 'all';
+    blocks.forEach(function (b) {
+      b.hidden = !(key === 'all' || b.getAttribute('data-series') === key);
+    });
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-series') === key;
+      t.classList.toggle('on', on);
+      t.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if (history.replaceState) {
+      history.replaceState(null, '', key === 'all' ? location.pathname + location.search : '#series-' + key);
+    }
+    if (scroll) {
+      goTo(key === 'all' ? blocks[0] : document.getElementById('series-' + key));
+    }
+  }
+
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { apply(t.getAttribute('data-series'), true); });
+  });
+  jumps.forEach(function (j) {
+    j.addEventListener('click', function (e) {
+      e.preventDefault();
+      apply(j.getAttribute('data-series-jump'), true);
+    });
+  });
+
+  var hash = location.hash ? location.hash.slice(1) : '';
+  if (hash.indexOf('series-') === 0 && document.getElementById(hash)) {
+    apply(hash.slice(7), false);
+    window.addEventListener('load', function () {
+      window.setTimeout(function () { goTo(document.getElementById(hash)); }, 80);
+    });
+  }
+})();
+</script>
+""" % {
+        "name": name,
+        "ns": len(series),
+        "np": len(items),
+        "desc": desc,
+        "summary": summary,
+        "tabs": "".join(tabs),
+        "blocks": blocks,
+        "consult": consult_box(),
+    }
+
+    return page("%s | %s" % (name, SITE_NAME), desc,
+                "%s/category/%s.html" % (SITE_URL, slug), body, slug, "../",
+                page_class="category-page series-page")
+
+
+def build_home_series_strip(series):
+    if not series:
+        return ""
+    recent = sorted(series, key=lambda g: (g["date_end"], g["date_start"]), reverse=True)[:2]
+    cards = []
+    for g in recent:
+        cards.append("""    <a class="home-series-card" href="category/%(cat)s.html#series-%(key)s">
+      <p class="home-series-label">%(label)s<span class="sep">·</span>%(count)s</p>
+      <h3>%(title)s</h3>
+      <p class="home-series-dek">%(dek)s</p>
+      <p class="home-series-foot"><span>%(range)s</span><span class="home-series-go">연재 보기 <span class="arw" aria-hidden="true">&rarr;</span></span></p>
+    </a>""" % {
+            "cat": g["category"], "key": g["key"],
+            "label": html.escape(g["label"], quote=False),
+            "count": series_count_text(g),
+            "title": html.escape(g["title"], quote=False),
+            "dek": html.escape(g["dek"], quote=False),
+            "range": series_range(g),
+        })
+    return """
+<section class="home-series" aria-label="연재 중인 기획 칼럼">
+  <div class="wrap">
+    <div class="home-series-head">
+      <h2>연재 중인 기획 칼럼</h2>
+      <a class="home-series-all" href="category/%(cat)s.html">기획 칼럼 전체 보기 <span class="arw" aria-hidden="true">&rarr;</span></a>
+    </div>
+    <div class="home-series-grid">
+%(cards)s
+    </div>
+  </div>
+</section>
+""" % {"cards": "\n".join(cards), "cat": recent[0]["category"]}
+
+
+def build_index(posts, series=None):
     if not posts:
         raise SystemExit("posts/ 에 글이 없습니다.")
     lead = posts[0]
     rest = posts[1:]
+    series_strip = build_home_series_strip(series or [])
 
     lead_img = ""
     if lead["image"]:
@@ -475,6 +828,7 @@ def build_index(posts):
   </div>
 </section>
 
+%(series_strip)s
 <section class="listing" aria-label="전체 글">
   <div class="wrap">
     <div class="listing-head">
@@ -527,6 +881,7 @@ def build_index(posts):
         "kdate": kr_date(lead["date"]),
         "lead_img": lead_img,
         "filters": "".join(filters),
+        "series_strip": series_strip,
         "cards": cards,
         "consult": consult_box(),
     }
@@ -654,6 +1009,9 @@ def build_article(post, posts):
 
 def build_category(slug, name, desc, posts):
     items = [p for p in posts if p["category"] == slug]
+    series = collect_series(items)
+    if series:
+        return build_series_category(slug, name, desc, items, series)
     if items:
         rows = "".join(
             """<li class="row">
@@ -842,9 +1200,10 @@ def build_sitemap(posts):
 
 def main():
     posts = load_posts()
+    series = collect_series(posts)
 
     with open(os.path.join(ROOT, "index.html"), "w", encoding="utf-8") as f:
-        f.write(build_index(posts))
+        f.write(build_index(posts, series))
 
     os.makedirs(os.path.join(ROOT, "posts"), exist_ok=True)
     for p in posts:
