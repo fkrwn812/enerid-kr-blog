@@ -297,8 +297,12 @@ def render(meta, out_path):
 
     # 오른쪽 일러스트
     motif_fn = MOTIFS.get(cat, motif_rooftop)
-    if cat == "special-series" and "rps-2027" in meta.get("slug", ""):
-        motif_fn = motif_grid
+    slug = meta.get("slug", "")
+    if cat == "special-series":
+        if "rps-2027" in slug:
+            motif_fn = motif_grid
+        elif "rooftop-solar-start" in slug:
+            motif_fn = motif_rooftop
     motif_fn(d)
     # 구분 세로 헤어라인
     d.rectangle([776 * S, 96 * S, 778 * S, (H - 86) * S], fill=LINE)
