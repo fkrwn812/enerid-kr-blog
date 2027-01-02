@@ -28,7 +28,7 @@ sources:
 | --- | --- | --- |
 | [1편 · 총론](2026-12-31-rooftop-solar-start-series-01-feasibility.html) | 공장 지붕태양광 시작 전 꼭 확인할 5가지 | 발행 완료 |
 | **2편 · 지붕 구조·하중·방수** | **지붕이 버틸 수 있는가, 20년 누수 책임은 누구에게** | **이 글** |
-| 3편 · 용량·사업모델 | 용량 계산과 자가소비 vs 지붕임대·매전 비교 | 예정 |
+| [3편 · 용량·사업모델](2027-01-02-rooftop-solar-start-series-03-capacity-business-model.html) | 용량 계산과 자가소비 vs 지붕임대·매전 비교 | 발행 완료 |
 | 4편 · 인허가 | 개발행위허가·공작물·전기사업허가 체크리스트 | 예정 |
 | 5편 · 계통·시공 계약 | 계통연계·수배전반과 시공사 도급계약 | 예정 |
 | 6편 · 준공·O&M | 준공·O&M과 2027 계약시장 전환 체크리스트 | 예정 |
@@ -93,4 +93,4 @@ sources:
 
 지붕 구조·하중·방수는 ① 노후도 실측 → ② 하중 검토·구조안전확인서 → ③ 무타공·타공과 방수 상세 → ④ 하자 책임·보수 범위의 계약서 명시 순서입니다. 3편에서는 용량 계산과 사업모델 비교를 다룹니다. 상담은 [에너리드 홈페이지](https://www.enerid.kr)의 [문의하기](https://www.enerid.kr/%EB%AC%B8%EC%9D%98%ED%95%98%EA%B8%B0), 카카오톡([@enerid](https://pf.kakao.com/_pxhyDX)), 이메일([alj@enerid.kr](mailto:alj@enerid.kr))로 문의하시기 바랍니다.
 
-**이전 화** — [1편 · 총론: 공장 지붕태양광 시작 전 꼭 확인할 5가지](2026-12-31-rooftop-solar-start-series-01-feasibility.html) · **다음 화 예정** — 3편 · 용량·사업모델: 용량 계산과 자가소비 vs 지붕임대·매전 비교
+**이전 화** — [1편 · 총론: 공장 지붕태양광 시작 전 꼭 확인할 5가지](2026-12-31-rooftop-solar-start-series-01-feasibility.html) · **다음 화** — [3편 · 용량·사업모델: 용량 계산과 자가소비 vs 지붕임대·매전 비교](2027-01-02-rooftop-solar-start-series-03-capacity-business-model.html)
